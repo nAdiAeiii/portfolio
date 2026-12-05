@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Portfolio of Nadia Ghorbani: building toward software and data engineering through Python, SQL, computer science fundamentals and hands-on projects.">
+<title>Nadia Ghorbani — Engineering portfolio</title>
+<!--
+  PLACEHOLDERS: search this file for "PLACEHOLDER" to find every value that
+  must be replaced with real information before publishing (resume,
+  Puppy-S status, Grooming-Dogs.com technologies, project write-up links).
+-->
+<script>
+/* Theme bootstrap: runs before first paint to avoid a flash of the wrong theme. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.dataset.theme = t;
+  document.documentElement.classList.add('js');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   1. Design tokens
+   ========================================================================= */
+:root {
+  --bg: #F5F5F0;          /* canvas */
+  --surf: #FFFFFF;        /* surface */
+  --ink: #14243A;         /* primary */
+  --acc: #557D78;         /* accent (graphics, fills) */
+  --acc-t: #3F635D;       /* accent for text on canvas (AA contrast) */
+  --on-acc: #FFFFFF;
+  --tint: rgba(85,125,120,.10);
+  --mute: #56606D;
+  --line: rgba(20,36,58,.15);
+  --line2: rgba(20,36,58,.07);
+  --grid: rgba(20,36,58,.045);
+
+  --f-head: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --f-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --nav-h: 60px;
+  --gutter: 18px;
+  --spine-pad: 20px;      /* distance from spine line to content */
+  --max: 1216px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0C1422;
+  --surf: #162337;
+  --ink: #E9EEF4;
+  --acc: #8DB9AE;
+  --acc-t: #8DB9AE;
+  --on-acc: #0C1422;
+  --tint: rgba(141,185,174,.12);
+  --mute: #A4AFBD;
+  --line: rgba(233,238,244,.15);
+  --line2: rgba(233,238,244,.07);
+  --grid: rgba(233,238,244,.035);
+  color-scheme: dark;
+}
+
+/* =========================================================================
+   2. Base
+   ========================================================================= */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--f-body); overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .3s, color .3s;
+}
+h1, h2, h3 { font-family: var(--f-head); font-weight: 600; line-height: 1.08; margin: 0; text-wrap: balance; }
+p { margin: 0 0 14px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.mono { font: 500 12px/1.45 var(--f-mono); letter-spacing: .01em; }
+.mut { color: var(--mute); }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.skip:focus { top: 10px; }
+.placeholder { border-bottom: 1px dashed var(--mute); }
+.js-only { display: none; }
+.js .js-only { display: inline; }
+
+/* =========================================================================
+   3. Navigation (sticky route)
+   ========================================================================= */
+.nav { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav__bar { display: flex; align-items: center; gap: 12px; height: var(--nav-h); }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 17px var(--f-head); white-space: nowrap; }
+.brand svg { width: 26px; height: 26px; flex: none; }
+.route { display: none; position: relative; gap: 26px; margin-left: auto; --f: 0; }
+.route::before, .route::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 1px; background: var(--line); }
+.route::after { right: auto; width: calc((100% - 10px) * var(--f)); background: var(--acc); }
+.route a { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px 0 0; text-decoration: none; color: var(--mute); font-size: 14px; font-weight: 500; background: var(--bg); }
+.route a i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--mute); background: var(--bg); transition: background-color .2s, border-color .2s, box-shadow .2s; }
+.route a:hover { color: var(--ink); }
+.route a:hover i { border-color: var(--acc); }
+.route a.is-done i { border-color: var(--acc); }
+.route a[aria-current="true"] { color: var(--ink); }
+.route a[aria-current="true"] i { background: var(--acc); border-color: var(--acc); box-shadow: 0 0 0 4px var(--tint); }
+.nav__bar > nav { margin-left: auto; }
+.tools { display: flex; gap: 8px; margin-left: auto; }
+.icon-btn { all: unset; box-sizing: border-box; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; flex: none; }
+.icon-btn:hover { border-color: var(--acc); }
+.icon-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn .i-moon, :root[data-theme="dark"] .icon-btn .i-sun { display: none; }
+:root[data-theme="dark"] .icon-btn .i-moon { display: block; }
+.menu-btn[aria-expanded="true"] .i-open, .menu-btn .i-close { display: none; }
+.menu-btn[aria-expanded="true"] .i-close { display: block; }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--acc); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.sheet { border-top: 1px solid var(--line); padding: 6px var(--gutter) 18px; max-height: calc(100vh - var(--nav-h)); overflow-y: auto; }
+.sheet[hidden] { display: none; }
+html:not(.js) .tools { display: none; }
+.sheet ol { padding-left: 16px; border-left: 1px solid var(--line); }
+.sheet a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; text-decoration: none; font: 500 18px var(--f-head); }
+.sheet a::before { content: ""; position: absolute; left: -21px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--mute); }
+.sheet a[aria-current="true"]::before { background: var(--acc); border-color: var(--acc); }
+.sheet a span { color: var(--mute); font: 500 12px var(--f-mono); }
+
+/* =========================================================================
+   4. Page graph: spine, section nodes, edges between sections
+   ========================================================================= */
+.spine { position: relative; border-left: 1px solid var(--line); margin-left: 5px; padding-left: var(--spine-pad); }
+.node { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--acc-t); margin: 0 0 16px; }
+.node::before { content: ""; position: absolute; left: calc(-1 * var(--spine-pad) - 6px); top: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--acc); }
+.node b { font-weight: 500; color: var(--mute); }
+.sec { padding-top: 64px; }
+.sec h2 { font-size: clamp(30px, 5.2vw, 46px); max-width: 20ch; letter-spacing: -.015em; }
+.lede { color: var(--mute); max-width: 60ch; margin-top: 14px; }
+.sec__body { margin-top: 32px; }
+.edge-next { position: relative; display: inline-flex; align-items: center; gap: 10px; margin-top: 44px; min-height: 44px; color: var(--mute); text-decoration: none; }
+.edge-next::before { content: ""; position: absolute; left: calc(-1 * var(--spine-pad)); top: 50%; width: calc(var(--spine-pad) - 6px); height: 1px; background: var(--line); }
+.edge-next svg { width: 14px; height: 14px; }
+.edge-next em { font-style: normal; color: var(--ink); font-weight: 500; }
+.edge-next:hover { color: var(--acc-t); }
+.edge-next:hover em { text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================================
+   5. Hero
+   ========================================================================= */
+.hero { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px; border-bottom: 1px solid var(--line); }
+.hero .spine { padding-top: 36px; padding-bottom: 28px; }
+.hero__grid { display: grid; gap: 28px; }
+.hero h1 { font-size: clamp(40px, 10vw, 88px); letter-spacing: -.03em; margin: 4px 0 14px; }
+.hero__lead { font: 500 clamp(19px, 2.6vw, 23px)/1.4 var(--f-body); max-width: 34ch; }
+.hero__sub { color: var(--mute); max-width: 52ch; margin-bottom: 24px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: 15px; }
+.btn svg { width: 16px; height: 16px; }
+.btn--primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn--primary:hover { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.btn:not(.btn--primary):hover { border-color: var(--acc); }
+.strip { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); margin: 4px 0 0; }
+.strip div { padding: 12px 10px 14px 0; border-bottom: 1px solid var(--line2); }
+.strip dt { color: var(--mute); margin-bottom: 3px; }
+.strip dd { margin: 0; font-weight: 500; font-size: 14px; }
+
+/* Diagram sheet: graph + adjacency list (one data source) */
+.diagram { margin: 0; position: relative; background: var(--surf); border: 1px solid var(--line); border-radius: 4px; container: diagram / inline-size; }
+.diagram::before, .diagram::after { content: ""; position: absolute; width: 9px; height: 9px; border: 1.5px solid var(--acc); }
+.diagram::before { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
+.diagram::after { bottom: -5px; right: -5px; border-left: 0; border-top: 0; }
+.diagram__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--mute); }
+.diagram__body { display: grid; }
+.graph { position: relative; height: 300px; display: none; }
+.js .graph { display: block; }
+.graph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g-edge { stroke: var(--line); stroke-width: 1.2; transition: stroke .2s, opacity .2s; }
+.g-edge--cross { stroke-dasharray: 3 4; }
+.g-edge.is-on { stroke: var(--acc); stroke-width: 2; }
+.has-sel .g-edge:not(.is-on) { opacity: .35; }
+.g-node { fill: var(--surf); stroke: var(--ink); stroke-width: 1.4; transition: fill .2s, stroke .2s; }
+.g-hub { cursor: pointer; }
+.g-hub:hover .g-node, .g-hub.is-on .g-node { fill: var(--acc); stroke: var(--acc); }
+.g-hub.is-nb .g-node { stroke: var(--acc); stroke-width: 2.4; }
+.g-leaf .g-node { stroke: var(--mute); }
+.g-leaf.is-on .g-node { fill: var(--acc); stroke: var(--acc); }
+.g-label { fill: var(--ink); font: 600 13px var(--f-head); paint-order: stroke; stroke: var(--surf); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+.g-label--leaf { fill: var(--mute); font: 400 11px var(--f-mono); }
+.g-core { fill: var(--ink); }
+.g-core-label { fill: var(--bg); font: 700 12px var(--f-head); pointer-events: none; }
+.g-packet { fill: var(--acc); }
+.adj { border-top: 1px solid var(--line); }
+.adj__head span:first-child { white-space: nowrap; flex: none; }
+.adj__head [data-hint] { text-align: right; }
+.adj__head { display: flex; justify-content: space-between; gap: 8px; padding: 10px 14px 6px; color: var(--mute); }
+.adj__list { padding: 0 6px 8px; }
+.adj__row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 0 10px; width: 100%; min-height: 44px; padding: 8px; border-radius: 6px; align-items: start; cursor: pointer; }
+div.adj__row { cursor: default; }
+.adj__row:hover, .adj__row.is-on { background: var(--tint); }
+.adj__row:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.adj__row > i { width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.adj__row.is-on > i { background: var(--acc); border-color: var(--acc); }
+.adj__row.is-nb > i { border-color: var(--acc); }
+.adj__name { font: 600 14.5px var(--f-head); }
+.adj__to { font-size: 14px; color: var(--mute); }
+.adj__to b { font-weight: 400; color: var(--ink); }
+.adj__row.is-on .adj__to b { color: var(--acc-t); font-weight: 600; }
+.adj__topics { grid-column: 2; display: block; margin-top: 1px; font: 400 11.5px var(--f-mono); color: var(--mute); }
+.adj__legend { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px 12px; border-top: 1px solid var(--line2); color: var(--mute); }
+.adj__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.adj__legend svg { width: 22px; height: 6px; }
+@container diagram (min-width: 620px) {
+  .diagram__body { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .adj { border-top: 0; border-left: 1px solid var(--line); }
+  .diagram .graph { height: auto; min-height: 440px; }
+}
+
+/* =========================================================================
+   6. About
+   ========================================================================= */
+.about { display: grid; gap: 28px; }
+.path li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; padding-bottom: 16px; }
+.path li::before { content: ""; position: absolute; left: 13.5px; top: 28px; bottom: 0; width: 1px; background: var(--line); }
+.path li:last-child::before { display: none; }
+.path__n { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; background: var(--surf); font: 500 11px var(--f-mono); color: var(--mute); }
+.path li.is-now .path__n { border-color: var(--acc); color: var(--acc-t); box-shadow: 0 0 0 4px var(--tint); }
+.path h3 { font-size: 16px; margin-top: 4px; }
+.path p { margin: 0; color: var(--mute); font-size: 15px; }
+.principles { margin-top: 8px; border-top: 1px solid var(--line); }
+.principles li { display: grid; grid-template-columns: 20px 1fr; gap: 0 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.principles svg { width: 20px; height: 20px; color: var(--acc); margin-top: 2px; }
+.principles h3 { font-size: 17px; margin-bottom: 2px; }
+.principles p { margin: 0; color: var(--mute); font-size: 15px; }
+
+/* =========================================================================
+   7. Skills (bus diagram)
+   ========================================================================= */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--mute); margin-bottom: 22px; }
+.legend li, .skill li { display: flex; align-items: center; gap: 9px; }
+.st { width: 10px; height: 10px; flex: none; border-radius: 50%; border: 1.5px solid var(--acc); }
+.st--p { background: var(--acc); }
+.st--s { background: linear-gradient(90deg, var(--acc) 50%, transparent 50%); }
+.st--u { background: var(--acc); outline: 1.5px solid var(--acc); outline-offset: 1.5px; }
+.st--x { border-style: dashed; border-color: var(--mute); }
+.bus { display: grid; }
+.skill { position: relative; padding: 0 0 20px 20px; border-left: 1px solid var(--line); }
+.skill h3 { position: relative; font-size: 18px; margin-bottom: 8px; }
+.skill h3::before { content: ""; position: absolute; left: -25px; top: 6px; width: 9px; height: 9px; background: var(--surf); border: 1.5px solid var(--ink); transform: rotate(45deg); }
+.skill ul { font-size: 15px; }
+.skill li { padding: 5px 0; border-bottom: 1px dashed var(--line2); }
+.note { color: var(--mute); font-size: 14px; margin-top: 18px; }
+
+/* =========================================================================
+   8. Projects (entries on the spine) + generative signatures
+   ========================================================================= */
+.project { position: relative; display: grid; gap: 18px; padding: 28px 0; border-top: 1px solid var(--line); }
+.project:first-child { border-top-color: var(--ink); }
+.project__id { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
+.sig { display: block; width: 72px; height: 72px; color: var(--ink); }
+.sig__rim { fill: none; stroke: currentColor; stroke-opacity: .22; }
+.sig__chords { fill: none; stroke: currentColor; stroke-opacity: .38; stroke-width: .7; }
+.sig__pt { fill: var(--acc); }
+.sig__pt0 { fill: var(--ink); }
+.project h3 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.01em; }
+.project__meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; color: var(--mute); }
+.badge { display: inline-flex; align-items: center; gap: 6px; }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+.badge--prepared i { background: transparent; border: 1.5px dashed var(--mute); }
+.facts { margin: 0; display: grid; }
+.facts div { padding: 12px 0; border-top: 1px solid var(--line2); }
+.facts dt { color: var(--acc-t); }
+.facts dd { margin: 3px 0 0; font-size: 15px; }
+.facts .is-ph { color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px dashed var(--line); border-radius: 4px; padding: 2px 8px; color: var(--mute); }
+.chip--set { border-style: solid; color: var(--ink); }
+.links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.links a { color: var(--acc-t); font-weight: 600; text-underline-offset: 3px; display: inline-block; padding: 5px 0; margin: -5px 0; } /* taller tap target, same line box */
+.flow__label { display: block; color: var(--mute); margin-bottom: 10px; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+.chain li { display: flex; align-items: center; }
+.chain b { font: 500 12.5px var(--f-mono); white-space: nowrap; border: 1px solid var(--ink); padding: 6px 9px; background: var(--surf); border-radius: 3px; }
+.chain .is-off b { border-style: dashed; border-color: var(--mute); color: var(--mute); background: transparent; }
+.chain li + li::before { content: ""; width: 18px; height: 1px; background: var(--ink); }
+.chain li + li b { margin-left: 5px; position: relative; }
+.chain li + li b::before { content: ""; position: absolute; left: -6px; top: 50%; margin-top: -3.5px; border: 3.5px solid transparent; border-left: 5px solid var(--ink); border-right: 0; }
+.chain li.is-off::before { background: none; border-top: 1px dashed var(--mute); }
+.chain li.is-off b::before { border-left-color: var(--mute); }
+
+/* =========================================================================
+   9. Notes
+   ========================================================================= */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filters button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; font: 500 13px var(--f-body); color: var(--mute); }
+.filters button:hover { border-color: var(--acc); color: var(--ink); }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.filters button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.filters small { font: 500 11px var(--f-mono); opacity: .75; }
+.notes { border-top: 1px solid var(--ink); }
+.notes li[hidden] { display: none; }
+.filters[hidden] { display: none; }
+.notes-empty { margin: 0; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+.notes-empty[hidden] { display: none; }
+.topics-label { color: var(--mute); margin: 18px 0 6px; font-size: 12px; }
+.topic-list { display: flex; flex-wrap: wrap; gap: 4px 0; color: var(--mute); font-size: 15px; }
+.topic-list li:not(:last-child)::after { content: "·"; margin: 0 8px; color: var(--mute); }
+.note-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.note-item .mono { color: var(--acc-t); grid-column: 1; }
+.note-item h3 { grid-column: 1; font-size: 18px; line-height: 1.25; }
+.note-item .meta { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--mute); white-space: nowrap; }
+
+/* =========================================================================
+   10. Contact (endpoints)
+   ========================================================================= */
+.ends { border-left: 1px solid var(--line); }
+.ends li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 0 14px 22px; border-bottom: 1px solid var(--line2); }
+.ends li::before { content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 1px; background: var(--line); }
+.ends li::after { content: ""; position: absolute; left: 12px; top: calc(50% - 4px); width: 7px; height: 7px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--acc); }
+.ends .mono { grid-column: 1; color: var(--acc-t); }
+.ends__val { grid-column: 1; font: 600 17px var(--f-head); overflow-wrap: anywhere; text-decoration: none; }
+a.ends__val:hover { color: var(--acc-t); }
+a.ends__val::before { content: ""; position: absolute; inset: 0; } /* whole endpoint row is the link target */
+.ends .copy { position: relative; z-index: 1; } /* stays clickable above a row link */
+.ends li:has(a.ends__val:hover) .ends__act { color: var(--acc-t); }
+.ends .ends__act { grid-column: 2; grid-row: 1 / 3; color: var(--mute); }
+.copy { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font: 500 12px var(--f-mono); color: var(--mute); }
+.copy:hover:not(:disabled) { border-color: var(--acc); color: var(--ink); }
+.copy:disabled { cursor: not-allowed; opacity: .6; }
+.copy:focus-visible { outline: 2px solid var(--acc); }
+.end-node { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 56px; padding-bottom: 12px; color: var(--mute); }
+.end-node::before { content: ""; position: absolute; left: calc(-1 * var(--spine-pad) - 6px); width: 11px; height: 11px; background: var(--acc); border-radius: 2px; transform: rotate(45deg); }
+.end-node a { color: var(--acc-t); display: inline-flex; align-items: center; min-height: 44px; }
+.footer { border-top: 1px solid var(--line); padding: 20px 0 34px; color: var(--mute); }
+.footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* =========================================================================
+   11. Breakpoints (mobile first)
+   ========================================================================= */
+@media (max-width: 359px) {
+  :root { --gutter: 14px; }
+  .brand { font-size: 16px; }
+  .chain b { font-size: 11.5px; padding: 5px 7px; }
+  .chain li + li::before { width: 11px; }
+}
+@media (min-width: 480px) {
+  .strip { grid-template-columns: repeat(4, 1fr); }
+  .strip div { border-bottom: 0; border-right: 1px solid var(--line2); padding-left: 12px; }
+  .strip div:first-child { padding-left: 0; }
+  .strip div:last-child { border-right: 0; }
+  .project__id { grid-template-columns: 88px minmax(0, 1fr); }
+  .sig { width: 88px; height: 88px; }
+}
+@media (min-width: 760px) {
+  :root { --gutter: 32px; --spine-pad: 36px; }
+  .spine { margin-left: 0; }
+  .sec { padding-top: 88px; }
+  .graph { height: 360px; }
+  .bus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+  .facts { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .ends { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; border-left: 0; border-top: 1px solid var(--line); }
+  .ends li { border-left: 1px solid var(--line); }
+  .note-item { grid-template-columns: 170px minmax(0, 1fr) auto; align-items: baseline; }
+  .note-item h3 { grid-column: 2; grid-row: 1; }
+  .note-item .meta { grid-column: 3; grid-row: 1; }
+}
+@media (min-width: 1000px) {
+  .route { display: flex; }
+  .menu-btn, .sheet { display: none !important; }
+  .tools { margin-left: 10px; }
+  .grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .hero__grid { align-items: start; row-gap: 0; }
+  .hero__text { grid-column: 1 / 6; padding-top: 28px; }
+  .diagram { grid-column: 6 / 13; }
+  .strip { grid-column: 1 / 13; margin-top: 36px; }
+  .about { row-gap: 0; }
+  .about__main { grid-column: 1 / 7; }
+  .about__path { grid-column: 8 / 13; }
+  .bus { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .skill { border-left: 0; padding: 0 18px 0 0; }
+  .skill::before { content: ""; position: absolute; left: 4px; top: -28px; height: 18px; width: 1px; background: var(--line); }
+  .skill h3::before { left: 0; top: -33px; }
+  .project { padding: 36px 0; gap: 0 24px; }
+  .project__id { grid-column: 1 / 5; grid-template-columns: 1fr; align-items: start; align-content: start; gap: 14px; }
+  .sig { width: 132px; height: 132px; }
+  .project__info { grid-column: 5 / 13; }
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .facts .w2 { grid-column: span 2; }
+  .flow { margin-top: 16px; }
+  .contact__intro { grid-column: 1 / 5; }
+  .ends { grid-column: 5 / 13; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  .nav, .skip, .edge-next, .filters, .graph { display: none !important; }
+  body { background: #fff; color: #000; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav__bar">
+    <a class="brand" href="#intro" aria-label="Nadia Ghorbani, back to introduction">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M6 19L13 7l7 12z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="7" r="3" fill="var(--acc)"/><circle cx="6" cy="19" r="3" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="19" r="3" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/></svg>
+      Nadia Ghorbani
+    </a>
+    <nav aria-label="Primary">
+      <ol class="route" data-route>
+        <li><a href="#about"><i aria-hidden="true"></i>About</a></li>
+        <li><a href="#skills"><i aria-hidden="true"></i>Skills</a></li>
+        <li><a href="#projects"><i aria-hidden="true"></i>Projects</a></li>
+        <li><a href="#notes"><i aria-hidden="true"></i>Notes</a></li>
+        <li><a href="#contact"><i aria-hidden="true"></i>Contact</a></li>
+      </ol>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="sheet" aria-label="Open sections menu">
+        <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="sheet" id="sheet" aria-label="Sections">
+    <ol>
+      <li><a href="#intro">Introduction<span>/intro</span></a></li>
+      <li><a href="#about">About<span>/about</span></a></li>
+      <li><a href="#skills">Skills<span>/skills</span></a></li>
+      <li><a href="#projects">Projects<span>/projects</span></a></li>
+      <li><a href="#notes">Notes<span>/notes</span></a></li>
+      <li><a href="#contact">Contact<span>/contact</span></a></li>
+    </ol>
+  </nav>
+  <div class="progress" data-progress aria-hidden="true"></div>
+</header>
+
+<main id="main">
+<!-- ===================== 1. Introduction ===================== -->
+<section class="hero" id="intro" aria-labelledby="intro-title">
+  <div class="wrap"><div class="spine">
+    <p class="node mono">/intro <b>· software &amp; data engineering, in progress</b></p>
+    <div class="hero__grid grid12">
+      <div class="hero__text">
+        <h1 id="intro-title">Nadia Ghorbani</h1>
+        <p class="hero__lead">I learn how systems work by understanding what happens beneath the surface.</p>
+        <p class="hero__sub">Building toward software and data engineering through Python, SQL, computer science fundamentals, and hands-on projects.</p>
+        <div class="ctas">
+          <a class="btn btn--primary" href="#projects">Explore projects <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+
+      <!-- One data source: the adjacency list markup below. The script reads it
+           (data-hub, data-links, data-topics) and draws the graph from it.
+           Without JavaScript the list itself is the diagram. -->
+      <figure class="diagram" data-diagram data-core="N">
+        <figcaption class="diagram__head mono"><span>topology / interests</span><span data-count></span></figcaption>
+        <div class="diagram__body">
+          <div class="graph" data-graph aria-hidden="true"><svg></svg></div>
+          <div class="adj">
+            <div class="adj__head mono"><span id="adj-title">adjacency list</span><span class="js-only" data-hint>select a row or a hub</span></div>
+            <ul class="adj__list" aria-labelledby="adj-title" data-adj>
+              <li data-hub="python" data-links="sql dsa" data-topics="object model"><div class="adj__row"><i></i><span><span class="adj__name">Python</span> <span class="adj__to">→ <b>SQL</b>, <b>Data structures</b></span></span><span class="adj__topics">topics: object model · + centre</span></div></li>
+              <li data-hub="sql" data-links="" data-topics=""><div class="adj__row"><i></i><span><span class="adj__name">SQL</span> <span class="adj__to">→ <b>Python</b></span></span><span class="adj__topics">+ centre</span></div></li>
+              <li data-hub="dsa" data-name="Data structures" data-short="DSA" data-links="" data-topics="arrays &amp; lists, hash tables"><div class="adj__row"><i></i><span><span class="adj__name">Data structures</span> <span class="adj__to">→ <b>Python</b></span></span><span class="adj__topics">topics: arrays &amp; lists, hash tables · + centre</span></div></li>
+              <li data-hub="networking" data-links="linux" data-topics="TCP/IP, DNS &amp; HTTP"><div class="adj__row"><i></i><span><span class="adj__name">Networking</span> <span class="adj__to">→ <b>Linux</b></span></span><span class="adj__topics">topics: TCP/IP, DNS &amp; HTTP · + centre</span></div></li>
+              <li data-hub="linux" data-links="" data-topics="command line"><div class="adj__row"><i></i><span><span class="adj__name">Linux</span> <span class="adj__to">→ <b>Networking</b></span></span><span class="adj__topics">topics: command line · + centre</span></div></li>
+              <li data-hub="swe" data-name="Software eng." data-short="Soft. eng." data-links="" data-topics=""><div class="adj__row"><i></i><span><span class="adj__name">Software eng.</span> <span class="adj__to">→ centre</span></span></div></li>
+            </ul>
+            <div class="adj__legend mono">
+              <span><svg viewBox="0 0 22 6" aria-hidden="true"><path d="M0 3h22" stroke="currentColor" stroke-width="1.2"/></svg>hub ↔ centre</span>
+              <span><svg viewBox="0 0 22 6" aria-hidden="true"><path d="M0 3h22" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/></svg>cross link</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <dl class="strip">
+        <div><dt class="mono">Focus</dt><dd>Software &amp; data engineering</dd></div>
+        <div><dt class="mono">Studying</dt><dd>Python · SQL · CS fundamentals</dd></div>
+        <div><dt class="mono">Exploring</dt><dd>Linux · Networking</dd></div>
+        <div><dt class="mono">Projects</dt><dd>Puppy-S · Grooming-Dogs.com</dd></div>
+      </dl>
+    </div>
+  </div></div>
+</section>
+
+<div class="wrap">
+<!-- ===================== 2. About ===================== -->
+<section class="sec" id="about" aria-labelledby="about-title"><div class="spine">
+  <p class="node mono">/about <b>· node 1 of 5</b></p>
+  <h2 id="about-title">How I approach learning</h2>
+  <div class="about grid12 sec__body">
+    <div class="about__main">
+      <p>My path into engineering includes hands-on web projects: Puppy-S and Grooming-Dogs.com. These projects came before my current focused learning in Python, SQL, and computer science fundamentals.</p>
+      <p>Today, my focus is Python, SQL, data structures, and strengthening my computer science fundamentals. Alongside these areas, I am exploring Linux and networking. I prefer to understand how something works beneath the surface and then build a small version of it.</p>
+      <ul class="principles">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><div><h3>Trace it to the source</h3><p>When something works, I want to know why, down to the mechanism.</p></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 16l8-8"/></svg><div><h3>Build the small version</h3><p>Practical problems first; a working model beats a perfect plan.</p></div></li>
+      </ul>
+    </div>
+    <div class="about__path">
+      <p class="mono mut" id="path-title">Areas of learning · connected, not sequential</p>
+      <ul class="path" aria-labelledby="path-title">
+        <li><span class="path__n" aria-hidden="true"></span><div><h3>Web projects</h3><p>Where it started</p></div></li>
+        <li class="is-now"><span class="path__n" aria-hidden="true"></span><div><h3>Python</h3><p>Current focus</p></div></li>
+        <li class="is-now"><span class="path__n" aria-hidden="true"></span><div><h3>SQL</h3><p>Current focus</p></div></li>
+        <li class="is-now"><span class="path__n" aria-hidden="true"></span><div><h3>CS fundamentals</h3><p>Current focus, including data structures</p></div></li>
+        <li><span class="path__n" aria-hidden="true"></span><div><h3>Linux &amp; networking</h3><p>Exploring</p></div></li>
+      </ul>
+    </div>
+  </div>
+  <a class="edge-next mono" href="#skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>next node <em>Skills</em></a>
+</div></section>
+
+<!-- ===================== 3. Skills ===================== -->
+<!-- Statuses: st--u used in projects, st--p practising, st--s studying, st--x exploring. Keep the sr-only text in step. -->
+<section class="sec" id="skills" aria-labelledby="skills-title"><div class="spine">
+  <p class="node mono">/skills <b>· node 2 of 5</b></p>
+  <h2 id="skills-title">Technical skills</h2>
+  <p class="lede">Five areas organise the tools and concepts by how I have used or am currently learning them.</p>
+  <div class="sec__body">
+    <ul class="legend mono" aria-label="Status key">
+      <li><i class="st st--u" aria-hidden="true"></i>Used in projects</li>
+      <li><i class="st st--p" aria-hidden="true"></i>Practising</li>
+      <li><i class="st st--s" aria-hidden="true"></i>Studying</li>
+      <li><i class="st st--x" aria-hidden="true"></i>Exploring</li>
+    </ul>
+    <div class="bus">
+      <div class="skill"><h3>Programming</h3><ul>
+        <li><i class="st st--s" aria-hidden="true"></i>Python<span class="sr-only">: studying</span></li>
+        <li><i class="st st--s" aria-hidden="true"></i>Python object model<span class="sr-only">: studying</span></li></ul></div>
+      <div class="skill"><h3>Databases</h3><ul>
+        <li><i class="st st--s" aria-hidden="true"></i>SQL fundamentals<span class="sr-only">: studying</span></li></ul></div>
+      <div class="skill"><h3>Computer science</h3><ul>
+        <li><i class="st st--s" aria-hidden="true"></i>Arrays, lists, hash tables<span class="sr-only">: studying</span></li></ul></div>
+      <div class="skill"><h3>Systems &amp; networking</h3><ul>
+        <li><i class="st st--x" aria-hidden="true"></i>Linux command line<span class="sr-only">: exploring</span></li>
+        <li><i class="st st--x" aria-hidden="true"></i>TCP/IP model<span class="sr-only">: exploring</span></li>
+        <li><i class="st st--x" aria-hidden="true"></i>DNS &amp; HTTP<span class="sr-only">: exploring</span></li></ul></div>
+      <div class="skill"><h3>Web platforms</h3><ul>
+        <li><i class="st st--u" aria-hidden="true"></i>WordPress<span class="sr-only">: used in projects</span></li>
+        <li><i class="st st--u" aria-hidden="true"></i>Astra<span class="sr-only">: used in projects</span></li>
+        <li><i class="st st--u" aria-hidden="true"></i>Elementor Free<span class="sr-only">: used in projects</span></li>
+        <li><i class="st st--u" aria-hidden="true"></i>Fluent Forms<span class="sr-only">: used in projects</span></li>
+        <li><i class="st st--u" aria-hidden="true"></i>Rank Math<span class="sr-only">: used in projects</span></li></ul></div>
+    </div>
+    <p class="note">Statuses describe how I have used or am learning each item; they are not ratings of expertise.</p>
+  </div>
+  <a class="edge-next mono" href="#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>next node <em>Projects</em></a>
+</div></section>
+
+<!-- ===================== 4. Projects ===================== -->
+<section class="sec" id="projects" aria-labelledby="projects-title"><div class="spine">
+  <p class="node mono">/projects <b>· node 3 of 5</b></p>
+  <h2 id="projects-title">Selected projects</h2>
+  <p class="lede">Each project carries a signature: points on a circle joined by the rule i → i·k mod n. Same graph language as the topology, a different k for each project.</p>
+  <div class="sec__body">
+    <article class="project grid12" aria-labelledby="p1-title">
+      <div class="project__id">
+        <svg class="sig" data-sig data-n="48" data-k="2" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <div>
+          <h3 id="p1-title">Puppy-S</h3>
+          <!-- PLACEHOLDER: project status -->
+          <p class="project__meta mono"><span class="badge"><i aria-hidden="true"></i>Status: placeholder</span><span>sig · n48 · k2</span></p>
+        </div>
+      </div>
+      <div class="project__info">
+        <dl class="facts">
+          <div class="w2"><dt class="mono">Overview</dt><dd>A content platform designed to help first-time puppy owners find clear, organised guidance and product-selection resources.</dd></div>
+          <div><dt class="mono">Current status</dt><dd class="is-ph">Add the current state of the project.</dd></div>
+          <div class="w2"><dt class="mono">My role</dt><dd>I worked on the planning, content architecture, design, and WordPress implementation of the website.</dd></div>
+          <div><dt class="mono">Technologies</dt><dd class="chips"><span class="chip chip--set mono">WordPress</span><span class="chip chip--set mono">Astra</span><span class="chip chip--set mono">Elementor Free</span><span class="chip chip--set mono">Fluent Forms</span><span class="chip chip--set mono">Rank Math</span></dd></div>
+          <!-- PLACEHOLDER: write-up link. Replace the span with <a href="https://…">…</a> -->
+          <div><dt class="mono">Links</dt><dd class="links"><a href="https://puppy-s.com/">Live site</a><span class="is-ph">Write-up: add URL</span></dd></div>
+        </dl>
+        <!-- Information-flow diagram hidden until approved (see README). -->
+      </div>
+    </article>
+
+    <article class="project grid12" aria-labelledby="p2-title">
+      <div class="project__id">
+        <svg class="sig" data-sig data-n="48" data-k="7" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <div>
+          <h3 id="p2-title">Grooming-Dogs.com</h3>
+          <p class="project__meta mono"><span class="badge badge--prepared"><i aria-hidden="true"></i>Infrastructure prepared, not active</span><span>sig · n48 · k7</span></p>
+        </div>
+      </div>
+      <div class="project__info">
+        <dl class="facts">
+          <div class="w2"><dt class="mono">Overview</dt><dd>A dog-industry content platform designed as an editable digital asset, with commercial and lead-generation infrastructure prepared for future activation.</dd></div>
+          <div><dt class="mono">Current status</dt><dd>Infrastructure prepared. Not yet generating leads or revenue.</dd></div>
+          <div class="w2"><dt class="mono">My role</dt><dd>Developing and preparing this WordPress-based website as an editable digital asset.</dd></div>
+          <!-- PLACEHOLDER: technologies beyond WordPress -->
+          <div><dt class="mono">Technologies</dt><dd class="chips"><span class="chip chip--set mono">WordPress</span><span class="chip mono">add stack</span></dd></div>
+          <!-- PLACEHOLDER: write-up link -->
+          <div><dt class="mono">Links</dt><dd class="links"><a href="https://grooming-dogs.com/">Live site</a><span class="is-ph">Write-up: add URL</span></dd></div>
+        </dl>
+        <!-- Information-flow diagram hidden until approved (see README). -->
+      </div>
+    </article>
+  </div>
+  <a class="edge-next mono" href="#notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>next node <em>Technical notes</em></a>
+</div></section>
+
+<!-- ===================== 5. Technical notes ===================== -->
+<!-- Add each note as <li data-topic="…"> in the list below; the filters and the empty state update automatically. -->
+<section class="sec" id="notes" aria-labelledby="notes-title"><div class="spine">
+  <p class="node mono">/notes <b>· node 4 of 5</b></p>
+  <h2 id="notes-title">Technical notes</h2>
+  <div class="sec__body">
+    <div class="filters" role="group" aria-label="Filter notes by topic" data-filters></div>
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+    <ul class="notes" data-notes></ul>
+    <p class="notes-empty" data-notes-empty>Notes will appear here as they are written.</p>
+    <p class="topics-label mono" id="topics-title">Topic areas</p>
+    <ul class="topic-list" aria-labelledby="topics-title"><li>Python</li><li>Data structures</li><li>SQL</li><li>Linux</li><li>Networking</li><li>Software engineering</li></ul>
+  </div>
+  <a class="edge-next mono" href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>next node <em>Contact</em></a>
+</div></section>
+
+<!-- ===================== 6. Contact ===================== -->
+<!-- PLACEHOLDER: resume below. Turn the value span into a link once the file exists. -->
+<section class="sec" id="contact" aria-labelledby="contact-title"><div class="spine">
+  <p class="node mono">/contact <b>· node 5 of 5</b></p>
+  <div class="grid12">
+    <div class="contact__intro">
+      <h2 id="contact-title">Contact</h2>
+      <p class="lede">Contact details and professional links will be added here when available.</p>
+    </div>
+    <ul class="ends sec__body">
+      <li><span class="mono">email</span><a class="ends__val" href="mailto:nadiaghrr@gmail.com" data-email>nadiaghrr<wbr>@gmail.com</a><span class="ends__act"><button class="copy" type="button" data-copy disabled title="Add a real address first">Copy</button></span></li>
+      <li><span class="mono">github</span><a class="ends__val" href="https://github.com/nAdiAeiii/">github.com/nAdiAeiii</a><span class="ends__act mono" aria-hidden="true">↗</span></li>
+      <li><span class="mono">linkedin</span><a class="ends__val" href="https://ir.linkedin.com/in/nadia-ghorbani-7058aa194">linkedin.com/in/nadia-ghorbani-7058aa194</a><span class="ends__act mono" aria-hidden="true">↗</span></li>
+      <li><span class="mono">resume</span><span class="ends__val placeholder">Resume PDF: add file</span><span class="ends__act mono" aria-hidden="true">↓</span></li>
+    </ul>
+  </div>
+  <p class="end-node mono">end of graph · <a href="#intro">back to /intro</a></p>
+</div></section>
+</div>
+</main>
+
+<footer class="footer"><div class="wrap mono"><span>Nadia Ghorbani</span><span>Network Architecture</span></div></footer>
+
+<script>
+/* =========================================================================
+   Portfolio behaviour. Plain JS, no dependencies. Each module is independent.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- Theme: system default, user choice persisted ---------- */
+  function initTheme() {
+    var btn = $('[data-theme-toggle]');
+    var store = {
+      get: function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } },
+      set: function (v) { try { localStorage.setItem('theme', v); } catch (e) {} }
+    };
+    function apply(t) {
+      root.dataset.theme = t;
+      btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    apply(root.dataset.theme || 'light');
+    btn.addEventListener('click', function () {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next); store.set(next);
+    });
+    var sys = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSys = function (e) { if (!store.get()) apply(e.matches ? 'dark' : 'light'); };
+    if (sys.addEventListener) sys.addEventListener('change', onSys);
+  }
+
+  /* ---------- Mobile menu ---------- */
+  function initMenu() {
+    var btn = $('[data-menu-btn]'), sheet = $('#sheet');
+    function set(open, focusBtn) {
+      sheet.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close sections menu' : 'Open sections menu');
+      if (open) { var a = $('a', sheet); if (a) a.focus(); }
+      else if (focusBtn) btn.focus();
+    }
+    sheet.hidden = true;
+    btn.addEventListener('click', function () { set(sheet.hidden); });
+    sheet.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) set(false, true); });
+    window.matchMedia('(min-width: 1000px)').addEventListener('change', function (e) { if (e.matches) set(false); });
+  }
+
+  /* ---------- Active section, route progress, scroll progress ---------- */
+  function initScrollState() {
+    var ids = ['intro', 'about', 'skills', 'projects', 'notes', 'contact'];
+    var secs = ids.map(function (id) { return document.getElementById(id); });
+    var links = $$('.route a, .sheet a');
+    var route = $('[data-route]'), bar = $('[data-progress]');
+    var current = -1, ticking = false;
+
+    function setActive(ix) {
+      if (ix === current) return;
+      current = ix;
+      links.forEach(function (a) {
+        var j = ids.indexOf(a.getAttribute('href').slice(1));
+        if (j === ix) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        a.classList.toggle('is-done', j < ix);
+      });
+    }
+    function update() {
+      ticking = false;
+      var y = window.scrollY, vh = window.innerHeight;
+      var max = document.documentElement.scrollHeight - vh;
+      var probe = y + vh * 0.4;
+      var ix = 0;
+      secs.forEach(function (s, i) { if (s.offsetTop <= probe) ix = i; });
+      if (y >= max - 2) ix = ids.length - 1;           // bottom of page: last section
+      setActive(ix);
+      // Route line: continuous between the five route nodes (about..contact)
+      var f = 0;
+      if (ix >= 1) {
+        var a = secs[ix], b = secs[ix + 1];
+        var frac = b ? Math.min(1, Math.max(0, (probe - a.offsetTop) / (b.offsetTop - a.offsetTop))) : 0;
+        f = Math.min(1, (ix - 1 + frac) / 4);
+      }
+      route.style.setProperty('--f', f.toFixed(4));
+      bar.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
+  /* ---------- Hero: graph + adjacency list from one data source ---------- */
+  function readGraph(listEl) {
+    var hubs = $$('li[data-hub]', listEl).map(function (li) {
+      return {
+        id: li.dataset.hub,
+        name: li.dataset.name || $('.adj__name', li).textContent.trim(),
+        short: li.dataset.short || null,
+        topics: li.dataset.topics.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+        links: li.dataset.links.split(/\s+/).filter(Boolean),
+        el: li
+      };
+    });
+    var index = {}; hubs.forEach(function (h, i) { index[h.id] = i; });
+    var seen = {}, cross = [];
+    hubs.forEach(function (h, i) {
+      h.links.forEach(function (id) {
+        var j = index[id]; if (j === undefined) return;
+        var key = Math.min(i, j) + '-' + Math.max(i, j);
+        if (!seen[key]) { seen[key] = true; cross.push([Math.min(i, j), Math.max(i, j)]); }
+      });
+    });
+    function neighbours(i) { return cross.filter(function (c) { return c[0] === i || c[1] === i; }).map(function (c) { return c[0] === i ? c[1] : c[0]; }); }
+    return { hubs: hubs, cross: cross, neighbours: neighbours };
+  }
+
+  function initDiagram() {
+    var fig = $('[data-diagram]'); if (!fig) return;
+    var list = $('[data-adj]', fig), wrap = $('[data-graph]', fig), svg = $('svg', wrap);
+    var G = readGraph(list);
+    var nTopics = G.hubs.reduce(function (s, h) { return s + h.topics.length; }, 0);
+    $('[data-count]', fig).textContent = (1 + G.hubs.length + nTopics) + ' nodes · ' + (G.hubs.length + nTopics + G.cross.length) + ' links';
+
+    // Rebuild each row from the data so the list always matches the graph, as a toggle button.
+    G.hubs.forEach(function (h, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'adj__row'; b.dataset.i = i;
+      b.setAttribute('aria-pressed', 'false');
+      var nb = G.neighbours(i), topics = h.topics.length ? 'topics: ' + esc(h.topics.join(', ')) : '';
+      var to = nb.length ? nb.map(function (j) { return '<b>' + esc(G.hubs[j].name) + '</b>'; }).join(', ') : 'centre';
+      // No cross links: the row already reads "→ centre", so the second line only lists topics, if any.
+      var line2 = nb.length ? (topics ? topics + ' · + centre' : '+ centre') : topics;
+      b.innerHTML = '<i aria-hidden="true"></i><span><span class="adj__name">' + esc(h.name) + '</span> <span class="adj__to">→ ' + to + '</span></span>' +
+        (line2 ? '<span class="adj__topics">' + line2 + '</span>' : '');
+      h.el.replaceChildren(b);
+      h.row = b;
+    });
+
+    var edges = [], packets = [], pinned = null, shown = null, raf = 0, visible = true;
+
+    function draw() {
+      var W = wrap.clientWidth, H = wrap.clientHeight; if (!W || !H) return;
+      var small = W < 400, cx = W / 2, cy = H / 2 + 4;
+      var R = small ? Math.min(W / 2 - 48, H / 2 - 34) : Math.min(W / 2 - 74, H / 2 - 40, 210);
+      var hr = small ? 0.78 : 0.64, P = [], L = [];
+      edges = [];
+      G.hubs.forEach(function (h, i) {
+        var a = -Math.PI / 2 + i * (2 * Math.PI / G.hubs.length);
+        P.push({ x: cx + Math.cos(a) * R * hr, y: cy + Math.sin(a) * R * hr, a: a });
+        edges.push({ a: { x: cx, y: cy }, b: P[i], h: [i] });
+        if (!small) h.topics.forEach(function (t, j) {
+          var spread = 0.3 * (j - (h.topics.length - 1) / 2) * 2;
+          var b = a + spread;
+          var p = { x: cx + Math.cos(b) * R, y: cy + Math.sin(b) * R, a: b, n: t, h: i };
+          L.push(p); edges.push({ a: P[i], b: p, h: [i] });
+        });
+      });
+      G.cross.forEach(function (c) { edges.push({ a: P[c[0]], b: P[c[1]], h: c, cross: true }); });
+      var anchor = function (a) { var c = Math.cos(a); return c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle'; };
+      var f = function (n) { return n.toFixed(1); };
+      var s = edges.map(function (e) {
+        return '<line class="g-edge' + (e.cross ? ' g-edge--cross' : '') + '" data-h="' + e.h.join(' ') + '" x1="' + f(e.a.x) + '" y1="' + f(e.a.y) + '" x2="' + f(e.b.x) + '" y2="' + f(e.b.y) + '"/>';
+      }).join('');
+      s += L.map(function (p) {
+        return '<g class="g-leaf" data-h="' + p.h + '"><circle class="g-node" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="4"/><text class="g-label g-label--leaf" x="' + f(p.x + Math.cos(p.a) * 10) + '" y="' + f(p.y + (Math.sin(p.a) < -0.5 ? -10 : Math.sin(p.a) > 0.5 ? 17 : 4)) + '" text-anchor="' + anchor(p.a) + '">' + esc(p.n) + '</text></g>';
+      }).join('');
+      s += P.map(function (p, i) {
+        var h = G.hubs[i], label = small && h.short ? h.short : h.name;
+        return '<g class="g-hub" data-h="' + i + '"><circle cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="22" fill="transparent"/><circle class="g-node" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="7"/><text class="g-label" x="' + f(p.x) + '" y="' + f(p.y + (Math.sin(p.a) < -0.9 ? -15 : 26)) + '" text-anchor="middle">' + esc(label) + '</text></g>';
+      }).join('');
+      s += '<rect class="g-core" x="' + f(cx - 19) + '" y="' + f(cy - 19) + '" width="38" height="38" rx="4"/><text class="g-core-label" x="' + f(cx) + '" y="' + f(cy + 4) + '" text-anchor="middle">' + esc(fig.dataset.core || '') + '</text><g data-packets></g>';
+      svg.innerHTML = s;
+      // A leaf label that would run past the graph's edge moves to sit centred above or below its node.
+      $$('.g-label--leaf', svg).forEach(function (t, k) {
+        var bb = t.getBBox(), p = L[k];
+        if (bb.x >= 2 && bb.x + bb.width <= W - 2) return;
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('x', f(Math.min(Math.max(p.x, bb.width / 2 + 2), W - bb.width / 2 - 2)));
+        t.setAttribute('y', f(p.y + (p.y < P[p.h].y ? -10 : 17))); // the side away from its hub, clear of the edge
+      });
+      // packets (decorative motion along edges)
+      var g = $('[data-packets]', svg); packets = [];
+      var count = reduceMQ.matches ? 0 : (small ? 3 : 5);
+      for (var k = 0; k < count; k++) {
+        var c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('r', '3'); c.setAttribute('class', 'g-packet'); g.appendChild(c);
+        packets.push({ c: c, e: null, t: Math.random(), v: 0.004 + Math.random() * 0.004 });
+      }
+      paint(shown);
+    }
+
+    function paint(i) {
+      shown = i;
+      var has = i !== null, nb = has ? G.neighbours(i) : [];
+      svg.classList.toggle('has-sel', has);
+      $$('.g-edge', svg).forEach(function (l) { l.classList.toggle('is-on', has && l.dataset.h.split(' ').indexOf(String(i)) > -1); });
+      $$('.g-hub', svg).forEach(function (h) { var j = +h.dataset.h; h.classList.toggle('is-on', has && j === i); h.classList.toggle('is-nb', has && nb.indexOf(j) > -1); });
+      $$('.g-leaf', svg).forEach(function (h) { h.classList.toggle('is-on', has && +h.dataset.h === i); });
+      G.hubs.forEach(function (h, j) {
+        h.row.classList.toggle('is-on', has && j === i);
+        h.row.classList.toggle('is-nb', has && nb.indexOf(j) > -1);
+        h.row.setAttribute('aria-pressed', String(pinned === j));
+      });
+    }
+    function hubFrom(e) { var t = e.target.closest('.g-hub, .adj__row'); return t ? +(t.dataset.h !== undefined ? t.dataset.h : t.dataset.i) : null; }
+
+    [svg, list].forEach(function (el) {
+      el.addEventListener('pointerover', function (e) { var h = hubFrom(e); if (h !== null && e.pointerType === 'mouse') paint(h); });
+      el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') paint(pinned); });
+      el.addEventListener('click', function (e) { var h = hubFrom(e); if (h === null) return; pinned = pinned === h ? null : h; paint(pinned); });
+    });
+    list.addEventListener('focusin', function (e) { var h = hubFrom(e); if (h !== null) paint(h); });
+    list.addEventListener('focusout', function (e) { if (!list.contains(e.relatedTarget)) paint(pinned); });
+
+    function tick() {
+      raf = 0;
+      if (!visible || reduceMQ.matches || document.hidden) return;
+      packets.forEach(function (p) {
+        var pool = shown !== null ? edges.filter(function (e) { return e.h.indexOf(shown) > -1; }) : edges;
+        if (!p.e || p.t > 1 || pool.indexOf(p.e) < 0) { p.t = 0; p.e = pool[Math.floor(Math.random() * pool.length)]; }
+        p.t += p.v;
+        var t = Math.min(p.t, 1);
+        p.c.setAttribute('cx', (p.e.a.x + (p.e.b.x - p.e.a.x) * t).toFixed(1));
+        p.c.setAttribute('cy', (p.e.a.y + (p.e.b.y - p.e.a.y) * t).toFixed(1));
+      });
+      raf = requestAnimationFrame(tick);
+    }
+    function start() { if (!raf) raf = requestAnimationFrame(tick); }
+
+    new ResizeObserver(draw).observe(wrap);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); // label widths change once web fonts load
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(wrap);
+    document.addEventListener('visibilitychange', start);
+    reduceMQ.addEventListener('change', draw);
+    draw(); start();
+  }
+
+  /* ---------- Project signatures: chords i -> i*k mod n ---------- */
+  function drawSignature(svg) {
+    var n = +svg.dataset.n, k = +svg.dataset.k, c = 50, r = 44;
+    var pt = function (i) { var a = i / n * Math.PI * 2 - Math.PI / 2; return [c + Math.cos(a) * r, c + Math.sin(a) * r]; };
+    var d = '';
+    for (var i = 1; i < n; i++) { var A = pt(i), B = pt(i * k % n); d += 'M' + A[0].toFixed(1) + ' ' + A[1].toFixed(1) + 'L' + B[0].toFixed(1) + ' ' + B[1].toFixed(1); }
+    var h = '<circle class="sig__rim" cx="50" cy="50" r="44"/><path class="sig__chords" d="' + d + '"/>';
+    for (var j = 0; j < n; j += 6) { var P = pt(j); h += '<circle class="' + (j ? 'sig__pt' : 'sig__pt0') + '" cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="' + (j ? 1.8 : 2.6) + '"/>'; }
+    svg.innerHTML = h;
+  }
+
+  /* ---------- Notes filter ---------- */
+  function initNotes() {
+    var wrap = $('[data-filters]'), items = $$('[data-notes] > li'), status = $('[data-filter-status]');
+    var empty = $('[data-notes-empty]');
+    // No notes yet: keep the empty state, hide the (useless) filter bar.
+    if (!items.length) { wrap.hidden = true; return; }
+    if (empty) empty.hidden = true;
+    var topics = ['All'];
+    items.forEach(function (li) { if (topics.indexOf(li.dataset.topic) < 0) topics.push(li.dataset.topic); });
+    var cur = 'All';
+    wrap.innerHTML = topics.map(function (t) {
+      return '<button type="button" aria-pressed="' + (t === cur) + '" data-topic="' + esc(t) + '">' + esc(t) + (t === 'All' ? ' <small>' + items.length + '</small>' : '') + '</button>';
+    }).join('');
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      cur = b.dataset.topic;
+      $$('button', wrap).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      var shownCount = 0;
+      items.forEach(function (li) { var on = cur === 'All' || li.dataset.topic === cur; li.hidden = !on; if (on) shownCount++; });
+      status.textContent = 'Showing ' + shownCount + ' of ' + items.length + ' notes' + (cur === 'All' ? '' : ' in ' + cur);
+    });
+  }
+
+  /* ---------- Contact: copy only once a real address is present ---------- */
+  function initCopy() {
+    var btn = $('[data-copy]'), val = $('[data-email]');
+    if (!btn || !val) return;
+    var email = val.textContent.trim();
+    if (/@example\./.test(email)) return;               // placeholder: stays disabled
+    btn.disabled = false; btn.removeAttribute('title');
+    btn.addEventListener('click', function () {
+      var done = function (msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = 'Copy'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(email).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+      else done('Copy failed');
+    });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  initTheme();
+  initMenu();
+  initScrollState();
+  initDiagram();
+  $$('[data-sig]').forEach(drawSignature);
+  initNotes();
+  initCopy();
+})();
+</script>
+</body>
+</html>
